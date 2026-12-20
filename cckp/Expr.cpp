@@ -324,6 +324,7 @@ static Node *getop(bool commaInhibit) {
 			condCount++;
 			return new Node(Node::COND);
 		case ':':
+			Node::prio -= 0x10;
 			if (!condCount) break;
 			condCount--;
 			return new Node(Node::COLON);
@@ -385,6 +386,7 @@ static Node *Make(bool commaInhibit) {
 		ungets(s);
 		if (Node *node = vf ? getop(commaInhibit) : getpre()) {
 			make1([&](int prio) { return node->isRight() ? node->op_prio < prio : node->op_prio <= prio; });
+			if (node->kind == Node::COND) Node::prio += 0x10;
 			if (node->kind != Node::COLON) opStack.push_back(node);
 			if (node->kind == Node::ARRAY) {
 				vf = false;
